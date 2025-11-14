@@ -47,6 +47,26 @@
         }
     }
 
+    function updateURL() {
+        const params = new URLSearchParams();
+        if (currentConfig.target) {
+            params.set("target", currentConfig.target.toISOString());
+        }
+        if (
+            currentConfig.label &&
+            currentConfig.label !== "Your next big thing"
+        ) {
+            params.set("label", currentConfig.label);
+        }
+        if (currentConfig.mode !== "full") {
+            params.set("mode", currentConfig.mode);
+        }
+        const newURL =
+            window.location.pathname +
+            (params.toString() ? "?" + params.toString() : "");
+        window.history.replaceState(null, "", newURL);
+    }
+
     function applyTheme(theme) {
         currentConfig.theme = theme;
         document.body.classList.remove(
@@ -184,15 +204,48 @@
 
     // Init default: now + 10 min
     function initDefaults() {
+        const urlParams = new URLSearchParams(window.location.search);
+
+        const targetParam = urlParams.get("target");
+        const labelParam = urlParams.get("label");
+        const modeParam = urlParams.get("mode");
+
         const now = new Date();
-        const defaultTarget = new Date(now.getTime() + 10 * 60 * 1000);
-        currentConfig.target = defaultTarget;
-        currentConfig.label = "Break ends";
+        let target = new Date(now.getTime() + 10 * 60 * 1000);
+        let label = "Break ends";
+        let mode = "full";
+
+        if (targetParam) {
+            const dt = new Date(targetParam);
+            if (!isNaN(dt.getTime())) {
+                target = dt;
+                label = labelParam || "Your next big thing";
+            }
+        }
+
+        if (labelParam && !targetParam) {
+            label = labelParam;
+        }
+
+        if (modeParam === "compact") {
+            mode = "compact";
+        }
+
+        currentConfig.target = target;
+        currentConfig.label = label;
+        currentConfig.mode = mode;
+
         labelInput.value = currentConfig.label;
+
+        // Set mode radio
+        const modeRadio = form.querySelector(
+            `input[name="mode"][value="${mode}"]`
+        );
+        if (modeRadio) modeRadio.checked = true;
 
         // Format for datetime-local
         const localISO = new Date(
-            defaultTarget.getTime() - defaultTarget.getTimezoneOffset() * 60000
+            target.getTime() - target.getTimezoneOffset() * 60000
         )
             .toISOString()
             .slice(0, 16);
@@ -200,9 +253,11 @@
 
         applyTheme("default");
         setStatus("running");
-        configMessage.textContent =
-            'Default: 10 minutes from now, labeled "Break ends".';
+        configMessage.textContent = targetParam
+            ? `Loaded from URL: ${target.toString()}`
+            : 'Default: 10 minutes from now, labeled "Break ends".';
         startInterval();
+        updateURL();
     }
 
     // EVENTS
@@ -223,6 +278,7 @@
         targetInput.value = localISO;
         setStatus("snapped to now");
         render();
+        updateURL();
     });
 
     presetButtons.forEach((btn) => {
@@ -242,6 +298,7 @@
             configMessage.textContent = `Preset applied: +${minutes} minutes from now.`;
             setStatus("running");
             render();
+            updateURL();
         });
     });
 
@@ -255,6 +312,7 @@
         input.addEventListener("change", () => {
             currentConfig.mode = input.value;
             render();
+            updateURL();
         });
     });
 
@@ -282,6 +340,7 @@
         }".`;
         setStatus("running");
         startInterval();
+        updateURL();
     });
 
     // Kick-off
