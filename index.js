@@ -47,6 +47,19 @@
         }
     }
 
+    function flipNumber(card, newValue) {
+        const front = card.querySelector(".flip-front");
+        const back = card.querySelector(".flip-back");
+        const current = front.textContent;
+        if (current === newValue) return;
+        back.textContent = newValue;
+        card.classList.add("flipped");
+        setTimeout(() => {
+            front.textContent = newValue;
+            card.classList.remove("flipped");
+        }, 300);
+    }
+
     function updateURL() {
         const params = new URLSearchParams();
         if (currentConfig.target) {
@@ -147,10 +160,10 @@
     function render() {
         const { isPast, days, hours, minutes, seconds } = computeDiff();
 
-        daysEl.textContent = days;
-        hoursEl.textContent = pad(hours);
-        minutesEl.textContent = pad(minutes);
-        secondsEl.textContent = pad(seconds);
+        flipNumber(daysEl, String(days));
+        flipNumber(hoursEl, pad(hours));
+        flipNumber(minutesEl, pad(minutes));
+        flipNumber(secondsEl, pad(seconds));
 
         const label = currentConfig.label || "Your next big thing";
         labelEl.textContent = "until: " + label;
