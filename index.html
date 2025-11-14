@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Time Bomb Countdown</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+        <!-- Tailwind CDN -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            brutal: ["system-ui", "Segoe UI", "sans-serif"],
+                            mono: [
+                                "JetBrains Mono",
+                                "SFMono-Regular",
+                                "Menlo",
+                                "monospace",
+                            ],
+                        },
+                        boxShadow: {
+                            brutal: "6px 6px 0px #000000",
+                            "brutal-lg": "10px 10px 0px #000000",
+                        },
+                        animation: {
+                            "pulse-slow": "pulse 3s ease-in-out infinite",
+                            "slide-up":
+                                "slideUp 0.6s cubic-bezier(0.19, 1, 0.22, 1)",
+                            tilt: "tilt 6s ease-in-out infinite",
+                        },
+                        keyframes: {
+                            slideUp: {
+                                "0%": {
+                                    transform: "translateY(40px)",
+                                    opacity: "0",
+                                },
+                                "100%": {
+                                    transform: "translateY(0)",
+                                    opacity: "1",
+                                },
+                            },
+                            tilt: {
+                                "0%, 100%": {
+                                    transform: "rotate(-1deg) translateY(0)",
+                                },
+                                "50%": {
+                                    transform: "rotate(1deg) translateY(-4px)",
+                                },
+                            },
+                        },
+                    },
+                },
+            };
+        </script>
+
+        <link rel="stylesheet" href="index.css" />
+    </head>
+    <body class="font-brutal text-black">
+        <!-- Background blocks -->
+        <div class="noise-bg"></div>
+        <div class="fixed -z-10 inset-0 overflow-hidden pointer-events-none">
+            <div
+                class="absolute -left-16 top-10 h-72 w-72 bg-red-300 border-[3px] border-black shadow-brutal-lg rotate-[-6deg] hidden md:block"
+            ></div>
+            <div
+                class="absolute -right-24 bottom-10 h-80 w-80 bg-red-400 border-[3px] border-black shadow-brutal-lg rotate-[8deg] hidden md:block"
+            ></div>
+        </div>
+
+        <!-- NAV -->
+        <header
+            class="sticky top-0 z-20 bg-red-600 border-b-[3px] border-black shadow-brutal"
+        >
+            <div
+                class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4"
+            >
+                <div class="flex items-center gap-3">
+                    <div
+                        class="h-8 w-8 bg-red-600 text-white flex items-center justify-center font-mono text-xs border-[3px] border-black shadow-[3px_3px_0px_#000]"
+                    >
+                        T-0
+                    </div>
+                    <div>
+                        <div
+                            class="font-extrabold tracking-tight uppercase text-sm sm:text-base"
+                        >
+                            EVERY SECOND COUNTS
+                        </div>
+                        <div
+                            class="text-[0.65rem] sm:text-xs leading-none uppercase font-mono"
+                        >
+                            Neobrutalist Ticking Timer
+                        </div>
+                    </div>
+                </div>
+
+                <nav
+                    class="flex gap-2 sm:gap-3 text-xs sm:text-sm font-mono text-white"
+                >
+                    <a
+                        href="#hero"
+                        class="px-3 py-1.5 bg-white border-[3px] border-black shadow-[3px_3px_0_#000] hover:-translate-y-[2px] active:translate-y-[1px] transition-transform text-black"
+                    >
+                        Live
+                    </a>
+                    <a
+                        href="#config"
+                        class="px-3 py-1.5 bg-lime-200 border-[3px] border-black shadow-[3px_3px_0_#000] hover:-translate-y-[2px] active:translate-y-[1px] transition-transform text-black"
+                    >
+                        Configure
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="max-w-6xl mx-auto px-4 pb-16 space-y-24 sm:space-y-32">
+            <!-- HERO / LIVE COUNTDOWN -->
+            <section id="hero" class="pt-10 sm:pt-16 lg:pt-24">
+                <div>
+                    <!-- LEFT: Counter -->
+                    <div class="space-y-6 sm:space-y-8">
+                        <h1
+                            class="text-4xl font-extrabold uppercase bg-red-600 text-white border-[4px] border-black shadow-brutal-lg px-4 py-2 rotate-[-1deg] mb-6"
+                        >
+                            COUNTDOWN FOR ...
+                        </h1>
+
+                        <!-- LIVE DISPLAY Card -->
+                        <div
+                            class="bg-white border-[4px] border-black shadow-brutal-lg px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5 max-w-2xl"
+                        >
+                            <div
+                                class="flex flex-wrap items-center justify-between gap-2"
+                            >
+                                <span
+                                    id="countdown-label"
+                                    class="font-mono text-[0.7rem] sm:text-xs uppercase tracking-widest bg-red-200 border-[2px] border-black px-2 py-1 shadow-[2px_2px_0_#000]"
+                                >
+                                    until: Your next big thing
+                                </span>
+                                <span
+                                    id="countdown-status"
+                                    class="font-mono text-[0.65rem] sm:text-xs px-2 py-1 border-[2px] border-black bg-red-200 shadow-[2px_2px_0_#000]"
+                                >
+                                    status: running
+                                </span>
+                            </div>
+
+                            <!-- Main digits -->
+                            <div class="flex flex-wrap gap-2 sm:gap-3 md:gap-4">
+                                <div class="flex-1 min-w-[4.5rem]">
+                                    <div
+                                        class="bg-red-200 border-[3px] border-black shadow-[4px_4px_0_#000] px-2 py-2 sm:px-3 sm:py-3 flex flex-col items-center justify-center"
+                                    >
+                                        <div
+                                            id="cd-days"
+                                            class="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tabular-nums"
+                                        >
+                                            00
+                                        </div>
+                                        <div
+                                            class="text-[0.6rem] sm:text-xs uppercase tracking-wide mt-1"
+                                        >
+                                            days
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-[4.5rem]">
+                                    <div
+                                        class="bg-red-300 border-[3px] border-black shadow-[4px_4px_0_#000] px-2 py-2 sm:px-3 sm:py-3 flex flex-col items-center justify-center"
+                                    >
+                                        <div
+                                            id="cd-hours"
+                                            class="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tabular-nums"
+                                        >
+                                            00
+                                        </div>
+                                        <div
+                                            class="text-[0.6rem] sm:text-xs uppercase tracking-wide mt-1"
+                                        >
+                                            hours
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-[4.5rem]">
+                                    <div
+                                        class="bg-red-400 border-[3px] border-black shadow-[4px_4px_0_#000] px-2 py-2 sm:px-3 sm:py-3 flex flex-col items-center justify-center"
+                                    >
+                                        <div
+                                            id="cd-minutes"
+                                            class="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tabular-nums"
+                                        >
+                                            00
+                                        </div>
+                                        <div
+                                            class="text-[0.6rem] sm:text-xs uppercase tracking-wide mt-1"
+                                        >
+                                            minutes
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-[4.5rem]">
+                                    <div
+                                        class="bg-red-500 border-[3px] border-black shadow-[4px_4px_0_#000] px-2 py-2 sm:px-3 sm:py-3 flex flex-col items-center justify-center"
+                                    >
+                                        <div
+                                            id="cd-seconds"
+                                            class="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tabular-nums"
+                                        >
+                                            00
+                                        </div>
+                                        <div
+                                            class="text-[0.6rem] sm:text-xs uppercase tracking-wide mt-1"
+                                        >
+                                            seconds
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                class="flex flex-wrap items-center justify-between gap-3"
+                            >
+                                <div
+                                    id="cd-summary"
+                                    class="font-mono text-[0.7rem] sm:text-xs"
+                                >
+                                    0d 00h 00m 00s left.
+                                </div>
+                                <div
+                                    class="flex flex-wrap gap-2 text-[0.65rem] sm:text-xs"
+                                >
+                                    <button
+                                        id="btn-scroll-config"
+                                        class="px-2.5 py-1 border-[2px] border-black bg-black text-yellow-200 shadow-[3px_3px_0_#000] hover:-translate-y-[1px] active:translate-y-[1px] transition-transform"
+                                    >
+                                        Configure ↓
+                                    </button>
+                                    <button
+                                        id="btn-now"
+                                        class="px-2.5 py-1 border-[2px] border-black bg-white shadow-[3px_3px_0_#000] hover:-translate-y-[1px] active:translate-y-[1px] transition-transform"
+                                    >
+                                        Snap to now
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CONFIG -->
+            <section id="config" class="space-y-6 sm:space-y-8">
+                <div class="flex items-center justify-between gap-3">
+                    <h2
+                        class="text-xl sm:text-2xl font-extrabold uppercase tracking-tight bg-white border-[3px] border-black shadow-[5px_5px_0_#000] px-4 py-2 inline-flex items-center gap-2"
+                    >
+                        <span
+                            class="h-3 w-3 bg-red-500 rounded-full shadow-[2px_2px_0_#000]"
+                        ></span>
+                        Configure your countdown
+                    </h2>
+                    <span
+                        class="hidden sm:inline-block font-mono text-[0.7rem] uppercase bg-yellow-200 border-[2px] border-black px-2 py-1 shadow-[3px_3px_0_#000]"
+                    >
+                        no backend. all client-side.
+                    </span>
+                </div>
+
+                <div>
+                    <!-- Form -->
+                    <form
+                        id="config-form"
+                        class="bg-white border-[4px] border-black shadow-brutal-lg px-4 sm:px-6 py-5 sm:py-6 space-y-4 sm:space-y-5"
+                    >
+                        <!-- Target date/time -->
+                        <div class="space-y-1">
+                            <label
+                                class="font-mono text-xs sm:text-sm uppercase tracking-wide"
+                            >
+                                Target moment (local time)
+                            </label>
+                            <div
+                                class="flex flex-col sm:flex-row gap-2 sm:items-center"
+                            >
+                                <input
+                                    id="target-datetime"
+                                    type="datetime-local"
+                                    class="w-full sm:max-w-xs border-[3px] border-black px-2 py-1.5 text-sm font-mono bg-yellow-100 focus:outline-none focus:ring-2 focus:ring-black"
+                                />
+                                <div
+                                    class="flex flex-wrap gap-1 text-[0.65rem]"
+                                >
+                                    <button
+                                        type="button"
+                                        data-preset="25"
+                                        class="preset-btn px-2 py-1 border-[2px] border-black bg-lime-200 shadow-[2px_2px_0_#000]"
+                                    >
+                                        +25m
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-preset="7"
+                                        class="preset-btn px-2 py-1 border-[2px] border-black bg-cyan-200 shadow-[2px_2px_0_#000]"
+                                    >
+                                        +7m
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-preset="60"
+                                        class="preset-btn px-2 py-1 border-[2px] border-black bg-pink-200 shadow-[2px_2px_0_#000]"
+                                    >
+                                        +1h
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-preset="1440"
+                                        class="preset-btn px-2 py-1 border-[2px] border-black bg-white shadow-[2px_2px_0_#000]"
+                                    >
+                                        +1d
+                                    </button>
+                                </div>
+                            </div>
+                            <p
+                                class="text-[0.65rem] sm:text-xs font-mono text-neutral-700"
+                            >
+                                Choose the exact date & time or use a quick
+                                preset from <code>now</code>.
+                            </p>
+                        </div>
+
+                        <!-- Label -->
+                        <div class="space-y-1">
+                            <label
+                                class="font-mono text-xs sm:text-sm uppercase tracking-wide"
+                            >
+                                Label (what are you counting down to?)
+                            </label>
+                            <input
+                                id="label-input"
+                                type="text"
+                                placeholder="Launch day, exam, coffee break, raid-night..."
+                                class="w-full border-[3px] border-black px-3 py-2 text-sm font-mono bg-cyan-100 focus:outline-none focus:ring-2 focus:ring-black"
+                            />
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button
+                                type="submit"
+                                class="px-4 py-2 border-[3px] border-black bg-black text-yellow-200 shadow-[4px_4px_0_#000] text-xs sm:text-sm uppercase tracking-wide hover:-translate-y-[2px] active:translate-y-[1px] transition-transform"
+                            >
+                                Apply ritual
+                            </button>
+                            <button
+                                type="button"
+                                id="btn-reset"
+                                class="px-3 py-2 border-[3px] border-black bg-white text-black shadow-[4px_4px_0_#000] text-xs sm:text-sm uppercase tracking-wide hover:-translate-y-[2px] active:translate-y-[1px] transition-transform"
+                            >
+                                Reset to now + 10min
+                            </button>
+                        </div>
+
+                        <p
+                            id="config-message"
+                            class="text-[0.65rem] sm:text-xs font-mono text-neutral-800"
+                        ></p>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <script src="index.js"></script>
+    </body>
+</html>
